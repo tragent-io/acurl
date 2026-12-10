@@ -56,7 +56,7 @@ var CLIs = []CLI{
 			{Env: "GOOGLE_GEMINI_BASE_URL", Route: "gemini"},
 			{Env: "CODE_ASSIST_ENDPOINT", Route: "code-assist"},
 		},
-		Note: "Gemini API key and Google login; Vertex AI is not routed",
+		Note: "Gemini API key verified; Google login via CODE_ASSIST_ENDPOINT (unverified); Vertex AI is not routed",
 	},
 	{
 		Name:     "grok",
