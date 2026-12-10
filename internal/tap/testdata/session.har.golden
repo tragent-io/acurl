@@ -1,0 +1,177 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "acurl tap",
+      "version": "1.0.0-test"
+    },
+    "entries": [
+      {
+        "startedDateTime": "2026-10-21T10:00:00Z",
+        "time": 1500,
+        "request": {
+          "method": "POST",
+          "url": "https://api.anthropic.com/v1/messages?beta=true",
+          "httpVersion": "HTTP/1.1",
+          "cookies": [],
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Api-Key",
+              "value": "[redacted]"
+            }
+          ],
+          "queryString": [
+            {
+              "name": "beta",
+              "value": "true"
+            }
+          ],
+          "postData": {
+            "mimeType": "application/json",
+            "text": "{\"model\":\"claude-sonnet-4-5\",\"stream\":true}"
+          },
+          "headersSize": -1,
+          "bodySize": 44
+        },
+        "response": {
+          "status": 200,
+          "statusText": "OK",
+          "httpVersion": "HTTP/1.1",
+          "cookies": [],
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/event-stream"
+            }
+          ],
+          "content": {
+            "size": 2097152,
+            "mimeType": "text/event-stream",
+            "text": "data: {\"type\":\"message_start\"}\n\n",
+            "comment": "truncated by acurl tap"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": 2097152
+        },
+        "cache": {},
+        "timings": {
+          "send": 0,
+          "wait": 1500,
+          "receive": 0
+        },
+        "comment": "stream"
+      },
+      {
+        "startedDateTime": "2026-10-21T10:00:02Z",
+        "time": 50,
+        "request": {
+          "method": "POST",
+          "url": "https://api.openai.com/v1/responses",
+          "httpVersion": "HTTP/1.1",
+          "cookies": [],
+          "headers": [
+            {
+              "name": "Authorization",
+              "value": "[redacted]"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "queryString": [],
+          "postData": {
+            "mimeType": "application/json",
+            "text": "{\"model\":\"gpt-5\"}"
+          },
+          "headersSize": -1,
+          "bodySize": 17
+        },
+        "response": {
+          "status": 0,
+          "statusText": "dial tcp: connection refused",
+          "httpVersion": "HTTP/1.1",
+          "cookies": [],
+          "headers": [],
+          "content": {
+            "size": 0,
+            "mimeType": ""
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": 0
+        },
+        "cache": {},
+        "timings": {
+          "send": 0,
+          "wait": 50,
+          "receive": 0
+        },
+        "comment": "error: dial tcp: connection refused"
+      },
+      {
+        "startedDateTime": "2026-10-21T10:00:03Z",
+        "time": 250,
+        "request": {
+          "method": "POST",
+          "url": "https://cli-chat-proxy.grok.com/v1/chat/completions?key=%5Bredacted%5D",
+          "httpVersion": "HTTP/1.1",
+          "cookies": [],
+          "headers": [
+            {
+              "name": "Content-Encoding",
+              "value": "zstd"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "queryString": [
+            {
+              "name": "key",
+              "value": "[redacted]"
+            }
+          ],
+          "postData": {
+            "mimeType": "application/json",
+            "text": "{\"model\":\"grok-4\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}"
+          },
+          "headersSize": -1,
+          "bodySize": 42
+        },
+        "response": {
+          "status": 200,
+          "statusText": "OK",
+          "httpVersion": "HTTP/1.1",
+          "cookies": [],
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "content": {
+            "size": 15,
+            "mimeType": "application/json",
+            "text": "{\"id\":\"resp_3\"}"
+          },
+          "redirectURL": "",
+          "headersSize": -1,
+          "bodySize": 15
+        },
+        "cache": {},
+        "timings": {
+          "send": 0,
+          "wait": 250,
+          "receive": 0
+        }
+      }
+    ]
+  }
+}
