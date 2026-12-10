@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -479,9 +480,29 @@ func TestTapRejectsBadInput(t *testing.T) {
 		{"tap", "--max-body", "0"},
 		{"tap", "env", "cursor"},
 		{"tap", "env", "--shell", "tcsh"},
+		{"tap", "export", "--format", "xml", "session.jsonl"},
 	} {
 		if code, _, stderr := run(t, args...); code != output.ExitError {
 			t.Errorf("%v: exit code = %d, want %d (stderr: %s)", args, code, output.ExitError, stderr)
 		}
+	}
+}
+
+func TestTapExport(t *testing.T) {
+	sessionPath := filepath.Join("..", "tap", "testdata", "session.jsonl")
+	code, stdout, stderr := run(t, "tap", "export", "--format", "har", sessionPath)
+	if code != 0 {
+		t.Fatalf("har export exit code = %d (stderr: %s)", code, stderr)
+	}
+	if !strings.Contains(stdout, `"version": "1.2"`) || !strings.Contains(stdout, `"comment": "truncated by acurl tap"`) {
+		t.Errorf("unexpected HAR output:\n%s", stdout)
+	}
+
+	code, stdout, stderr = run(t, "tap", "export", "--format", "jsonl", sessionPath)
+	if code != 0 {
+		t.Fatalf("jsonl export exit code = %d (stderr: %s)", code, stderr)
+	}
+	if !strings.Contains(stdout, `"route":"anthropic"`) || !strings.Contains(stdout, `"route":"grok"`) {
+		t.Errorf("unexpected JSONL output:\n%s", stdout)
 	}
 }

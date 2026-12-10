@@ -105,7 +105,7 @@ prints or writes. Add other strings to remove with --redact.`,
 	cmd.Flags().StringVarP(&write, "write", "w", "", "append every exchange as JSON lines to this file (- for stdout)")
 	cmd.Flags().BoolVar(&bodies, "bodies", false, "print request and response bodies under each line")
 	cmd.Flags().StringArrayVar(&secrets, "redact", nil, "extra string to replace with [redacted] (repeatable)")
-	cmd.AddCommand(newTapEnvCmd(a), newTapServeCmd(a), newTapStopCmd(a), newTapStatusCmd(a))
+	cmd.AddCommand(newTapEnvCmd(a), newTapServeCmd(a), newTapStopCmd(a), newTapStatusCmd(a), newTapExportCmd(a))
 	return cmd
 }
 
@@ -495,4 +495,39 @@ func serveUntilDone(ctx context.Context, ln net.Listener, h http.Handler, before
 		return err
 	}
 	return nil
+}
+
+func newTapExportCmd(a *app) *cobra.Command {
+	var format string
+	cmd := &cobra.Command{
+		Use:   "export <session.jsonl>",
+		Short: "Export a recorded tap session as HAR 1.2 or JSON lines",
+		Long: `export reads a JSON-lines session written by ` + "`acurl tap -w`" + ` and writes
+it to stdout as HAR 1.2 (for Chrome DevTools, Charles, or Proxyman) or JSON lines.`,
+		Example: `  acurl tap export --format har session.jsonl > session.har
+  acurl tap export --format jsonl session.jsonl`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(_ *cobra.Command, args []string) error {
+			switch format {
+			case "har", "jsonl":
+			default:
+				return fmt.Errorf("unknown --format %q (use har or jsonl)", format)
+			}
+			f, err := os.Open(args[0])
+			if err != nil {
+				return err
+			}
+			defer f.Close()
+			exchanges, err := tap.ReadSession(f)
+			if err != nil {
+				return fmt.Errorf("read %s: %w", args[0], err)
+			}
+			if format == "jsonl" {
+				return tap.WriteJSONL(a.stdout, exchanges)
+			}
+			return tap.WriteHAR(a.stdout, exchanges, a.info.Version)
+		},
+	}
+	cmd.Flags().StringVar(&format, "format", "har", "output format: har or jsonl")
+	return cmd
 }
