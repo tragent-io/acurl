@@ -63,7 +63,7 @@ eval "$(acurl tap env claude grok)"                  # only some CLIs
 |---|---|---|
 | `claude` | `ANTHROPIC_BASE_URL` | API key and claude.ai login both work |
 | `codex` | `OPENAI_BASE_URL` | API key login only; ChatGPT login talks to chatgpt.com and bypasses the base URL |
-| `gemini` | `GOOGLE_GEMINI_BASE_URL`, `CODE_ASSIST_ENDPOINT` | Gemini API key and Google login; Vertex AI is not routed |
+| `gemini` | `GOOGLE_GEMINI_BASE_URL`, `CODE_ASSIST_ENDPOINT` | Gemini API key verified; Google login via `CODE_ASSIST_ENDPOINT` (unverified); Vertex AI is not routed |
 | `grok` | `GROK_CLI_CHAT_PROXY_BASE_URL` | Grok Build CLI with grok.com login |
 
 `acurl tap env --list` prints the same table. The wrappers send each CLI to the provider's
