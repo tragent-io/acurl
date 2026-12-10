@@ -62,7 +62,7 @@ eval "$(acurl tap env claude grok)"                  # only some CLIs
 | CLI | Variables | Notes |
 |---|---|---|
 | `claude` | `ANTHROPIC_BASE_URL` | API key and claude.ai login both work |
-| `codex` | `OPENAI_BASE_URL` | API key login only; ChatGPT login talks to chatgpt.com and bypasses the base URL |
+| `codex` | `OPENAI_BASE_URL` | API key login (`OPENAI_BASE_URL` unverified); ChatGPT login verified to bypass base URL (uses `chatgpt.com`); Responses WebSocket + HTTP fallback proxied |
 | `gemini` | `GOOGLE_GEMINI_BASE_URL`, `CODE_ASSIST_ENDPOINT` | Gemini API key and Google login; Vertex AI is not routed |
 | `grok` | `GROK_CLI_CHAT_PROXY_BASE_URL` | Grok Build CLI with grok.com login |
 
