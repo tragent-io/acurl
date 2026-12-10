@@ -48,7 +48,7 @@ var CLIs = []CLI{
 	{
 		Name:     "codex",
 		Bindings: []Binding{{Env: "OPENAI_BASE_URL", Route: "openai", Suffix: "/v1"}},
-		Note:     "API key login only; ChatGPT login talks to chatgpt.com and bypasses the base URL",
+		Note:     "API key login (OPENAI_BASE_URL unverified); ChatGPT login verified to bypass base URL (uses chatgpt.com); Responses WebSocket + HTTP fallback proxied",
 	},
 	{
 		Name: "gemini",
