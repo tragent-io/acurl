@@ -112,6 +112,7 @@ func (s *connectionProcess) start() {
 		if err != nil || ctx.Err() != nil || identity.name == "" || identity.pid <= 0 {
 			identity = processIdentity{}
 		}
+		identity.name = trimVersion(identity.name)
 		s.complete(identity)
 		cancel()
 		// A deadline watcher may own finalization. Keep its capacity until
@@ -123,6 +124,27 @@ func (s *connectionProcess) start() {
 		t.mu.Unlock()
 	}()
 }
+
+// trimVersion drops a "-1.2.3..." suffix from an executable name. Self-updating
+// CLIs install versioned binaries behind a stable symlink: grok runs
+// grok-1.0.67-macos-aarch64, and --process grok should keep matching it.
+func trimVersion(name string) string {
+	for i := 1; i+1 < len(name); i++ {
+		if name[i] != '-' || !isDigit(name[i+1]) {
+			continue
+		}
+		end := i + 1
+		for end < len(name) && isDigit(name[end]) {
+			end++
+		}
+		if end+1 < len(name) && name[end] == '.' && isDigit(name[end+1]) {
+			return name[:i]
+		}
+	}
+	return name
+}
+
+func isDigit(c byte) bool { return c >= '0' && c <= '9' }
 
 // publish never waits for discovery. A completed exchange can wait for metadata
 // off the forwarding path; excess captures are published without attribution.

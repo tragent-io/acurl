@@ -27,7 +27,8 @@ Each line summarizes a completed exchange: time it started, number, process name
 streams finish after shorter requests that started later, so numbers can arrive out of order.
 
 The process label identifies the local socket owner, so a CLI implemented in Node.js may
-appear as `node`, rather than its CLI command. Lookup depends on OS permissions and available
+appear as `node`, rather than its CLI command. A version suffix is dropped, so
+`grok-1.0.67-macos-aarch64` appears as `grok`. Lookup depends on OS permissions and available
 process information; an unavailable lookup leaves the label out. Metadata lookup is
 asynchronous and can briefly delay publication after an exchange ends. acurl records only the
 process name and PID, never command lines or executable paths.

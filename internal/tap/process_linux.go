@@ -85,8 +85,15 @@ func lookupLinuxProcess(ctx context.Context, root string, local, remote netip.Ad
 			name := ""
 			if exe, err := os.Readlink(filepath.Join(base, "exe")); err == nil {
 				name = filepath.Base(strings.TrimSuffix(exe, " (deleted)"))
-			} else if comm, err := os.ReadFile(filepath.Join(base, "comm")); err == nil {
-				name = strings.TrimSpace(string(comm))
+			}
+			// Claude Code's executable is named after its version, such as
+			// versions/2.1.358; comm holds the name it was started by.
+			if name == "" || isDigit(name[0]) {
+				if comm, err := os.ReadFile(filepath.Join(base, "comm")); err == nil {
+					if s := strings.TrimSpace(string(comm)); s != "" {
+						name = s
+					}
+				}
 			}
 			if name == "" {
 				return processIdentity{}, errors.New("client process name unavailable")

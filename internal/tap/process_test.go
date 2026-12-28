@@ -70,6 +70,34 @@ func TestProcessConnectionCachesSuccessAndFailure(t *testing.T) {
 	}
 }
 
+func TestTrimVersion(t *testing.T) {
+	for name, want := range map[string]string{
+		"grok-1.0.67-macos-aarch64": "grok",
+		"node-22.1":                 "node",
+		"claude":                    "claude",
+		"gemini-cli":                "gemini-cli",
+		"python3.12":                "python3.12",
+		"tool-2":                    "tool-2",
+		"2.1.358":                   "2.1.358",
+		"-1.2":                      "-1.2",
+		"":                          "",
+	} {
+		if got := trimVersion(name); got != want {
+			t.Errorf("trimVersion(%q) = %q, want %q", name, got, want)
+		}
+	}
+
+	tracker, got := testProcessTracker(t, func(context.Context, netip.AddrPort, netip.AddrPort) (processIdentity, error) {
+		return processIdentity{name: "grok-1.0.67-macos-aarch64", pid: 42}, nil
+	})
+	s := &connectionProcess{tracker: tracker}
+	s.start()
+	s.publish(&Exchange{})
+	if x := nextProcessExchange(t, got); x.Process != "grok" || x.PID != 42 {
+		t.Fatalf("attribution = %q:%d, want grok:42", x.Process, x.PID)
+	}
+}
+
 func TestProcessDeadlineIgnoresLateResult(t *testing.T) {
 	release := make(chan struct{})
 	returned := make(chan struct{})

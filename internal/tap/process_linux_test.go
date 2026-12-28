@@ -113,6 +113,35 @@ func TestLookupLinuxProcessOwner(t *testing.T) {
 	}
 }
 
+func TestLookupLinuxProcessVersionedExecutable(t *testing.T) {
+	root := t.TempDir()
+	for _, dir := range []string{"net", "42/fd"} {
+		if err := os.MkdirAll(filepath.Join(root, dir), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for path, data := range map[string]string{
+		"net/tcp": "0: 0100007F:C350 0100007F:1F90 01 0 0 0 0 0 123\n",
+		"42/comm": "claude\n",
+	} {
+		if err := os.WriteFile(filepath.Join(root, path), []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for path, target := range map[string]string{
+		"42/fd/5": "socket:[123]",
+		"42/exe":  "/home/u/.local/share/claude/versions/2.1.358",
+	} {
+		if err := os.Symlink(target, filepath.Join(root, path)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := lookupLinuxProcess(context.Background(), root, netip.MustParseAddrPort("127.0.0.1:8080"), netip.MustParseAddrPort("127.0.0.1:50000"))
+	if err != nil || got.pid != 42 || got.name != "claude" {
+		t.Fatalf("owner = %+v, %v; want claude:42", got, err)
+	}
+}
+
 func TestLookupLinuxProcessIPv6Tables(t *testing.T) {
 	for _, tc := range []struct {
 		name, client, server, address string
