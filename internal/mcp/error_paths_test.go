@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -146,5 +149,44 @@ func TestParseArgsNormalizationAndErrors(t *testing.T) {
 	}
 	if _, err := parseArgs(nil, false); err != nil {
 		t.Errorf("empty optional arguments should be accepted: %v", err)
+	}
+}
+
+// The score and robots tools report a site that refuses agents, without
+// leaving the machine.
+func TestScoreAndRobotsTools(t *testing.T) {
+	site := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/robots.txt":
+			_, _ = io.WriteString(w, "User-agent: GPTBot\nDisallow: /\n")
+		case r.URL.Path != "/":
+			http.NotFound(w, r)
+		case strings.Contains(r.UserAgent(), "ChatGPT-User"):
+			w.WriteHeader(http.StatusForbidden)
+		default:
+			_, _ = io.WriteString(w, "<html><body><p>Hello agents.</p></body></html>")
+		}
+	}))
+	defer site.Close()
+
+	call := session(t, acurl.Options{})
+	for id, tc := range []struct{ tool, want string }{
+		{"readiness_score", "AI readiness for " + site.URL},
+		{"robots_audit", "GPTBot"},
+	} {
+		t.Run(tc.tool, func(t *testing.T) {
+			res := call(id+1, "tools/call", map[string]any{"name": tc.tool, "arguments": map[string]any{"url": site.URL}})
+			result, ok := res["result"].(map[string]any)
+			if !ok || result["isError"] == true || result["structuredContent"] == nil {
+				t.Fatalf("%s = %v", tc.tool, res)
+			}
+			text := result["content"].([]any)[0].(map[string]any)["text"].(string)
+			if !strings.Contains(text, tc.want) {
+				t.Errorf("%s text = %s, want it to contain %q", tc.tool, text, tc.want)
+			}
+			if tc.tool == "readiness_score" && !strings.Contains(text, "Fix: ") {
+				t.Errorf("score of a site that blocks an agent lists no fix: %s", text)
+			}
+		})
 	}
 }
